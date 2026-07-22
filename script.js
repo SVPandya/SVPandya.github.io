@@ -34,10 +34,10 @@ if (trigger && nav) {
     window.addEventListener('resize', setNavInitialState);
 }
 
-// Ensure nav becomes pill when scrolled to very top — handle manual scrolls
+// makes sure the nav is a pill at the top
 (() => {
     if (!nav) return;
-    const TOP_PILL_THRESHOLD = 8; // px — how close to top counts as "top"
+    const TOP_PILL_THRESHOLD = 8;
     let ticking = false;
 
     function onScroll() {
@@ -45,7 +45,7 @@ if (trigger && nav) {
         ticking = true;
         window.requestAnimationFrame(() => {
             const y = window.scrollY || window.pageYOffset;
-            // If we're essentially at the top, ensure pill state
+            // make the navbar a pill if you're at the top of the screen
             if (y <= TOP_PILL_THRESHOLD && nav.classList.contains('nav-scrolled')) {
                 nav.classList.remove('nav-scrolled');
                 lastToggle = Date.now();
@@ -78,7 +78,6 @@ const timelineObserver = new IntersectionObserver((entries, obs) => {
 
 timelineItems.forEach(el => timelineObserver.observe(el));
 
-// reveal project table rows as they enter
 // reveal project table rows as they enter
 // select actual table rows inside the project table
 const projectRows = document.querySelectorAll('#projectTable tr');
@@ -114,7 +113,7 @@ const projectData = {
         description: 'Conducted research on the NTFS Master File Table (MFT) to evaluate data recovery and justify differences in resident and non-resident file persistence after user actions on SSDs and HDDs.',
         bullets: [],
         tools: ['Python', 'FTK Imager', 'Windows'],
-        link: 'Projects/wiu.html'
+        link: '#'
     },
     soundscribe: {
         images: ["images/SoundScribeImages/soundscribeMain.png", "images/SoundScribeImages/second.png", "images/SoundScribeImages/third.png", "images/SoundScribeImages/fourth.png"],
@@ -123,7 +122,7 @@ const projectData = {
         description: "Every beginner musician has had the dream to play the song stuck in their head for hours, but resources to find sheet music is limited. SoundScribe is a tool to help you decipher the notes to any audio file, whether it be a published song or just a tune you heard online.\n\nAfter wanting to play Bollywood songs on guitar for over 8 years, I realized tutorials to some of my favorite songs simply were not available. Many apps with guitar tabs didn't offer a wide enough variety, so I built SoundScribe. SoundScribe uses a custom neural network to clasisfy notes in small time intervals.<br><br>While it isn't the most accurate, many of SoundScribe's limitations come from a small dataset used for training, leading to small discrepencies between the frequency of notes played and notes given.",
         bullets: [],
         tools: ['Python', 'PyTorch', 'Flask'],
-        link: 'Projects/SoundScribe.html'
+        link: 'https://github.com/SVPandya/SoundScribe'
     },
     strum: {
         images: ["images/strumLogo.png"],
@@ -131,7 +130,7 @@ const projectData = {
         description: 'A comprehensive system that translates musical input through software to control hardware instruments in real-time.',
         bullets: [],
         tools: ['C++', 'Java', 'Arduino'],
-        link: 'Projects/strum.html'
+        link: '#'
     },
     teamup: {
         images: ["images/TeamUpImages/mainPic.png", "images/TeamUpImages/createForm.png", "images/TeamUpImages/email.png", "images/TeamUpImages/signUp.png"],
@@ -139,7 +138,7 @@ const projectData = {
         description: 'A collaborative platform connecting team members and simplifying project coordination with integrated scheduling and communication tools.',
         bullets: [],
         tools: ['PHP', 'MySQL', 'Google API'],
-        link: 'Projects/TeamUp.html'
+        link: 'https://github.com/SVPandya/TeamUp'
     },
     blankslate: {
         images: ["images/BlankSlateImages/MainPic.png", "images/BlankSlateImages/second.png", "images/BlankSlateImages/third.png"],
@@ -147,7 +146,7 @@ const projectData = {
         description: 'An innovative web application designed to help users discover and plan activities in their local area.',
         bullets: [],
         tools: ['PHP', 'MySQL', 'Google Maps'],
-        link: 'Projects/BlankSlate.html'
+        link: 'https://github.com/SVPandya/BlankSlate'
     },
     nandbug: {
         images: ["images/VMStack.png"],
@@ -155,7 +154,7 @@ const projectData = {
         description: 'A debugging tool for the Jack virtual machine, providing comprehensive stack visualization and memory introspection capabilities.',
         bullets: [],
         tools: ['Python', 'CLI', 'Jack'],
-        link: 'Projects/vmStackVisualizer.html'
+        link: 'https://www.nand2tetris.org/'
     },
     ravage: {
         images: ["images/ravage.png"],
@@ -168,6 +167,22 @@ const projectData = {
 };
 let currentIndex = 0;
 let currentImages = [];
+
+function normalizeProjectLink(link) {
+    if (!link || link === '#') return '#';
+
+    const trimmed = link.trim();
+    if (/^(https?:\/\/|mailto:|tel:|\/\/)/i.test(trimmed)) {
+        return trimmed;
+    }
+
+    if (trimmed.startsWith('/')) {
+        return trimmed;
+    }
+
+    return `https://${trimmed}`;
+}
+
 function openModal(projectKey) {
     const data = projectData[projectKey];
 
@@ -182,7 +197,10 @@ function openModal(projectKey) {
     }
     document.getElementById('modalTitle').textContent = data.title;
     document.getElementById('modalDescription').textContent = data.description;
-    document.getElementById('modalLink').href = data.link;
+
+    const modalLink = document.getElementById('modalLink');
+    modalLink.href = normalizeProjectLink(data.link);
+    modalLink.style.display = data.link ? 'inline-block' : 'none';
 
     const bulletsContainer = document.getElementById('modalBullets');
     bulletsContainer.innerHTML = '';
