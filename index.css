@@ -513,6 +513,53 @@ h3 {
     margin: 0 0 15px 0;
 }
 
+.experienceLinks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.experienceLinks a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    box-sizing: border-box;
+    padding: 0.4rem 0.85rem;
+    border: 1px solid var(--experience-link-border);
+    border-radius: 9999px;
+    background-color: var(--experience-link-bg);
+    color: var(--experience-link-text);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+}
+
+.experienceLinks a:hover,
+.experienceLinks a:focus-visible {
+    background-color: var(--experience-link-hover);
+}
+
+.experienceLinks a:focus-visible {
+    outline: 2px solid var(--experience-link-text);
+    outline-offset: 2px;
+}
+
+#googleCont {
+    --experience-link-bg: #e8f0ff;
+    --experience-link-hover: #d3e3ff;
+    --experience-link-border: #779de0;
+    --experience-link-text: #183f80;
+}
+
+#wiuCont {
+    --experience-link-bg: #fff1b8;
+    --experience-link-hover: #ffe577;
+    --experience-link-border: #ffcc00;
+    --experience-link-text: #392353;
+}
+
 #cipCont,
 #cipLogoCont {
     background: linear-gradient(-45deg, #B13A3A, #8C1515, #5F0D0D);
