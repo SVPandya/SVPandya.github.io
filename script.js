@@ -1,66 +1,67 @@
-const trigger = document.querySelector('#nav-trigger-end') || document.querySelector('#nav-trigger');
 const nav = document.querySelector('nav');
+const NAV_SCROLL_THRESHOLD = 80;
 
-// Small debounce/hysteresis to avoid rapid toggles when near the threshold
-const TOGGLE_MIN_MS = 120; // milliseconds
-let lastToggle = 0;
-const SCROLL_THRESHOLD = 80; // px - fallback initial threshold
+document.querySelectorAll('.marquee-track').forEach(track => {
+    const row = track.parentElement;
+    const group = track.firstElementChild;
+    const groupDuration = 12000;
+    const direction = row.id === 'rowOne' ? 'reverse' : 'normal';
+    let startTime;
+    let previousGroupWidth = 0;
 
-function setNavInitialState() {
-    if (!nav) return;
-    if (window.scrollY > SCROLL_THRESHOLD) nav.classList.add('nav-scrolled');
-    else nav.classList.remove('nav-scrolled');
-}
+    function fillMarquee() {
+        const groupWidth = group.getBoundingClientRect().width;
+        if (!groupWidth) return;
 
-if (trigger && nav) {
-    const navObserver = new IntersectionObserver(([entry]) => {
-        const shouldBeScrolled = !entry.isIntersecting;
-        const now = Date.now();
-        if (now - lastToggle < TOGGLE_MIN_MS) return;
-        if ((nav.classList.contains('nav-scrolled')) === shouldBeScrolled) return;
-        // Apply toggle on next frame for smoother paint
-        window.requestAnimationFrame(() => {
-            nav.classList.toggle('nav-scrolled', shouldBeScrolled);
-            lastToggle = Date.now();
-        });
-    }, { threshold: 0, rootMargin: '-10% 0px 0px 0px' });
+        // Leave room for each copy to wrap while fully outside the row.
+        const groupCount = 2 + Math.ceil(row.getBoundingClientRect().width / groupWidth);
+        if (groupWidth === previousGroupWidth && track.childElementCount === groupCount) return;
+        previousGroupWidth = groupWidth;
 
-    navObserver.observe(trigger);
+        while (track.childElementCount < groupCount) {
+            const copy = group.cloneNode(true);
+            copy.setAttribute('aria-hidden', 'true');
+            track.append(copy);
+        }
 
-    // Ensure initial state is correct on load/restore
-    setNavInitialState();
-    window.addEventListener('load', setNavInitialState);
-    window.addEventListener('pageshow', setNavInitialState);
-    window.addEventListener('resize', setNavInitialState);
-}
+        while (track.childElementCount > groupCount) {
+            track.lastElementChild.remove();
+        }
 
-// makes sure the nav is a pill at the top
-(() => {
-    if (!nav) return;
-    const TOP_PILL_THRESHOLD = 8;
-    let ticking = false;
+        const keyframes = [
+            { transform: `translateX(${-groupWidth}px)` },
+            { transform: `translateX(${(groupCount - 1) * groupWidth}px)` }
+        ];
 
-    function onScroll() {
-        if (ticking) return;
-        ticking = true;
-        window.requestAnimationFrame(() => {
-            const y = window.scrollY || window.pageYOffset;
-            // make the navbar a pill if you're at the top of the screen
-            if (y <= TOP_PILL_THRESHOLD && nav.classList.contains('nav-scrolled')) {
-                nav.classList.remove('nav-scrolled');
-                lastToggle = Date.now();
-            }
-            // If we've scrolled further than the main threshold, ensure scrolled state
-            else if (y > SCROLL_THRESHOLD && !nav.classList.contains('nav-scrolled')) {
-                nav.classList.add('nav-scrolled');
-                lastToggle = Date.now();
-            }
-            ticking = false;
+        // Keep every copy one sequence apart, including copies added on resize.
+        startTime ??= document.timeline.currentTime;
+        Array.from(track.children).forEach((copy, index) => {
+            copy.getAnimations().forEach(animation => animation.cancel());
+            const animation = copy.animate(keyframes, {
+                duration: groupCount * groupDuration,
+                delay: -index * groupDuration,
+                iterations: Infinity,
+                direction
+            });
+            animation.startTime = startTime;
         });
     }
 
-    window.addEventListener('scroll', onScroll, { passive: true });
-})();
+    fillMarquee();
+    const observer = new ResizeObserver(fillMarquee);
+    observer.observe(row);
+    observer.observe(group);
+});
+
+if (nav) {
+    function updateNav() {
+        nav.classList.toggle('nav-scrolled', window.scrollY > NAV_SCROLL_THRESHOLD);
+    }
+
+    updateNav();
+    window.addEventListener('scroll', updateNav, { passive: true });
+    window.addEventListener('pageshow', updateNav);
+}
 
 
 /* Reveal timeline items as they enter the viewport (staggered) */
@@ -103,8 +104,9 @@ const projectData = {
         images: ["images/googleAnsatzImages/mainImage.png"],
         title: 'Automated Ansatz Generation Using Neural Networks for Fermi-Hubbard Simulation',
         description: 'Proposed and conducted research on using neural networks to automate quantum circuit design to estimate molecular ground-state energies with VQE at Google Quantum AI.',
-        bullets: ['Built a machine learning pipeline to automate quantum circuit generation for Fermi-Hubbard molecular simulations.', 'Mapped molecule geometries from the QM7X dataset to sequences of quantum gates.', 'Estimated ground-state energy for small molecules within a 20% error margin.', 'Presented findings to a 15-person panel of Google software engineers and researchers.'],
+        bullets: ['Built a machine learning pipeline to automate quantum circuit generation for Fermi-Hubbard molecular simulations.', 'Mapped molecule geometries from the QM7X dataset to sequences of quantum gates.', 'Estimated ground-state energy for small molecules within a 20% error margin.', 'Presented findings to a 25-person panel of Google software engineers and researchers.'],
         tools: ['VQE', 'Qiskit-Python', 'Quantum Machine Learning'],
+        showLearnMore: false,
         link: '#'
     },
     ntfsFile: {
@@ -113,7 +115,8 @@ const projectData = {
         description: 'Conducted research on the NTFS Master File Table (MFT) to evaluate data recovery and justify differences in resident and non-resident file persistence after user actions on SSDs and HDDs.',
         bullets: [],
         tools: ['Python', 'FTK Imager', 'Windows'],
-        link: '#'
+        showLearnMore: true,
+        link: './Projects/WIU_NTFS_FinalPaper.pdf'
     },
     soundscribe: {
         images: ["images/SoundScribeImages/soundscribeMain.png", "images/SoundScribeImages/second.png", "images/SoundScribeImages/third.png", "images/SoundScribeImages/fourth.png"],
@@ -122,22 +125,25 @@ const projectData = {
         description: "Every beginner musician has had the dream to play the song stuck in their head for hours, but resources to find sheet music is limited. SoundScribe is a tool to help you decipher the notes to any audio file, whether it be a published song or just a tune you heard online.\n\nAfter wanting to play Bollywood songs on guitar for over 8 years, I realized tutorials to some of my favorite songs simply were not available. Many apps with guitar tabs didn't offer a wide enough variety, so I built SoundScribe. SoundScribe uses a custom neural network to clasisfy notes in small time intervals.<br><br>While it isn't the most accurate, many of SoundScribe's limitations come from a small dataset used for training, leading to small discrepencies between the frequency of notes played and notes given.",
         bullets: [],
         tools: ['Python', 'PyTorch', 'Flask'],
+        showLearnMore: true,
         link: 'https://github.com/SVPandya/SoundScribe'
     },
-    strum: {
-        images: ["images/strumLogo.png"],
-        title: 'S.T.R.U.M. - Software-Translated Runtime Utility for Music',
-        description: 'A comprehensive system that translates musical input through software to control hardware instruments in real-time.',
-        bullets: [],
-        tools: ['C++', 'Java', 'Arduino'],
-        link: '#'
-    },
+    // strum: {
+    //     images: ["images/strumLogo.png"],
+    //     title: 'S.T.R.U.M. - Software-Translated Runtime Utility for Music',
+    //     description: 'A comprehensive system that translates musical input through software to control hardware instruments in real-time.',
+    //     bullets: [],
+    //     tools: ['C++', 'Java', 'Arduino'],
+    //     showLearnMore: true,
+    //     link: '#'
+    // },
     teamup: {
         images: ["images/TeamUpImages/mainPic.png", "images/TeamUpImages/createForm.png", "images/TeamUpImages/email.png", "images/TeamUpImages/signUp.png"],
         title: 'TeamUp',
         description: 'A collaborative platform connecting team members and simplifying project coordination with integrated scheduling and communication tools.',
         bullets: [],
         tools: ['PHP', 'MySQL', 'Google API'],
+        showLearnMore: true,
         link: 'https://github.com/SVPandya/TeamUp'
     },
     blankslate: {
@@ -146,6 +152,7 @@ const projectData = {
         description: 'An innovative web application designed to help users discover and plan activities in their local area.',
         bullets: [],
         tools: ['PHP', 'MySQL', 'Google Maps'],
+        showLearnMore: true,
         link: 'https://github.com/SVPandya/BlankSlate'
     },
     nandbug: {
@@ -154,6 +161,7 @@ const projectData = {
         description: 'A debugging tool for the Jack virtual machine, providing comprehensive stack visualization and memory introspection capabilities.',
         bullets: [],
         tools: ['Python', 'CLI', 'Jack'],
+        showLearnMore: true,
         link: 'https://www.nand2tetris.org/'
     },
     ravage: {
@@ -162,8 +170,18 @@ const projectData = {
         description: 'A four-legged robotic platform developed in collaboration with advanced locomotion and autonomous control systems.',
         bullets: [],
         tools: ['C++', 'Python', 'Arduino'],
+        showLearnMore: true,
         link: 'https://dpandaman.github.io/#projects'
-    }
+    },
+    tickle: {
+        images: ["images/TickleImages/tickle.png"],
+        title: 'Tickle IDE',
+        description: 'A four-legged robotic platform developed in collaboration with advanced locomotion and autonomous control systems.',
+        bullets: [],
+        tools: ['C++', 'Python', 'Arduino'],
+        showLearnMore: true,
+        link: 'https://github.com/DPandaman/HackMIT_2026'
+    },
 };
 let currentIndex = 0;
 let currentImages = [];
@@ -176,7 +194,7 @@ function normalizeProjectLink(link) {
         return trimmed;
     }
 
-    if (trimmed.startsWith('/')) {
+    if (trimmed.startsWith('/') || trimmed.startsWith('./') || trimmed.startsWith('../')) {
         return trimmed;
     }
 
@@ -200,7 +218,7 @@ function openModal(projectKey) {
 
     const modalLink = document.getElementById('modalLink');
     modalLink.href = normalizeProjectLink(data.link);
-    modalLink.style.display = data.link ? 'inline-block' : 'none';
+    modalLink.style.display = data.showLearnMore !== false && data.link ? 'inline-block' : 'none';
 
     const bulletsContainer = document.getElementById('modalBullets');
     bulletsContainer.innerHTML = '';

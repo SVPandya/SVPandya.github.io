@@ -6,6 +6,7 @@
     --clr-5: #637c54;
     --clr-6: #07383c;
     --clr-7: #2c6065;
+    --nav-height: 3.125rem;
 }
 
 html {
@@ -20,19 +21,18 @@ body {
 }
 
 nav {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 30px;
-    width: 60%;
-    padding: 10px;
-    /* nav is fixed so it doesn't expand */
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    box-sizing: border-box;
+    min-height: var(--nav-height);
+    width: min(calc(100% - 1rem), max(60%, 32rem));
+    padding: 0.1875rem 0.5rem;
     position: fixed;
     top: 24px;
     left: 50%;
     transform: translateX(-50%);
     text-align: center;
-    font-size: 110%;
+    font-size: clamp(0.875rem, 2.5vw, 1.1rem);
     background-color: rgba(0, 0, 0, 0.4);
     border-radius: 50px;
     backdrop-filter: blur(6px);
@@ -41,18 +41,35 @@ nav {
         width 0.35s ease,
         border-radius 0.35s ease,
         background-color 0.35s ease,
-        top 0.35s ease,
-        transform 0.35s ease;
+        top 0.35s ease;
 }
 
 nav.nav-scrolled {
     /* when scrolled, pin to top and expand to full width */
     top: 0;
-    left: 50%;
-    transform: translateX(-50%);
     width: 100%;
     border-radius: 0;
     background-color: rgba(0, 0, 0, 0.88);
+}
+
+nav .navbar {
+    display: grid;
+    place-items: center;
+    min-height: 2.75rem;
+    margin: 0;
+}
+
+@media (max-width: 36rem) {
+    :root {
+        --nav-height: 5.875rem;
+    }
+
+    nav {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        width: calc(100% - 1rem);
+        top: 0.5rem;
+        border-radius: 1.5rem;
+    }
 }
 
 .navbar {
@@ -82,20 +99,19 @@ nav.nav-scrolled {
     /* Move up */
 }
 
-#about {
-    scroll-margin-top: 55px;
-    padding-top: 20px;
-    margin-top: -20px;
-}
-
+#about,
 #projects {
-    scroll-margin-top: 55px;
     padding-top: 20px;
     margin-top: -20px;
 }
 
-
-
+#about,
+#experience,
+#projects,
+#tools,
+#contact {
+    scroll-margin-top: calc(var(--nav-height) + 0.5rem);
+}
 
 @keyframes gradient {
     0% {
@@ -111,39 +127,53 @@ nav.nav-scrolled {
     }
 }
 
-h1 {
-    text-align: center;
-    font-size: 850%;
-    height: calc(100vh - 50px - 11vh - 200px);
-    /* padding-top: 200px; */
-    padding-top: 25vh;
+.hero-title {
+    margin: 0;
+    font-size: clamp(1rem, 10vw, 8.5rem);
+    line-height: 1.2;
 }
 
 .typewriter {
+    --typing-steps: 13;
+    font-family: 'Fira Code', monospace;
+    font-weight: 600;
     display: inline-block;
+    width: calc(var(--typing-steps) * 1ch + 0.1em);
+    text-align: left;
+}
+
+.typewriter span {
+    display: block;
+    box-sizing: border-box;
     overflow: hidden;
     white-space: nowrap;
     border-right: 0.1em solid #F5F5F5;
-    letter-spacing: 0.015em;
-    /* font-family: monospace; */
-    /* font-family: 'JetBrains Mono';
-    font-weight: 900; */
-    font-family: 'Fira Code';
-    font-weight: 600;
-
+    font-variant-ligatures: none;
     animation:
-        typing 1.7s steps(13, end) forwards,
+        typing 1.7s steps(var(--typing-steps), end) forwards,
         blink-caret 0.75s step-end infinite;
-    width: 0;
 }
 
 @keyframes typing {
     from {
-        width: 0
+        width: 0.1em;
     }
 
     to {
-        width: 13ch
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    nav,
+    .typewriter span {
+        animation: none;
+        transition: none;
+    }
+
+    .typewriter span {
+        border-color: transparent;
     }
 }
 
@@ -161,8 +191,9 @@ h1 {
 
 #linkedin {
     filter: invert(1);
-    width: 60px;
+    width: clamp(2.5rem, 7vw, 3.75rem);
     transition: transform 0.2s ease;
+    padding: 1.5%;
 }
 
 #linkedin:hover {
@@ -171,9 +202,10 @@ h1 {
 }
 
 #githubLogo {
-    width: 60px;
+    width: clamp(2.5rem, 7vw, 3.75rem);
     transition: transform 0.2s ease;
     color: none;
+    padding: 1.5%;
 }
 
 #githubLogo:hover {
@@ -191,8 +223,12 @@ h1 {
     /* outline: none; */
 }
 
+.video-section {
+    position: relative;
+    isolation: isolate;
+}
+
 #myVideo {
-    /* change to absolute to just have it as the intro */
     position: absolute;
     top: 0;
     left: 0;
@@ -203,23 +239,19 @@ h1 {
 }
 
 .video-overlay-content {
-    position: relative;
-    z-index: 1;
+    display: grid;
+    place-content: center;
+    box-sizing: border-box;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: calc(var(--nav-height) + 1.5rem) 0.5rem 10vh;
     text-align: center;
     color: #fff;
-    /* padding-top: 20vh; */
 }
 
 .video-overlay {
-    /* change to absolute to just have it as the intro */
     position: absolute;
-    top: 0;
-    left: 0;
-    /* width: 100vw;
-    height: 100vh; */
-    width: calc(100vw);
-    /* width: calc(100vw - 15px); */
-    height: calc(100vh);
+    inset: 0;
     /* background: rgba(0, 0, 0, 0.7); */
     background: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 1));
     /* background: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.8), rgba(0, 3, 15, 1)); */
@@ -328,6 +360,13 @@ table {
     background-color: rgba(0, 0, 0, 0.5);
 }
 
+#tickle {
+    background-image: url(images/TickleImages/tickle.png);
+    background-size: cover;
+    background-position: 50% 100%;
+    background-color: rgba(0, 0, 0, 0.65);
+}
+
 .projDiv {
     height: 15rem;
     background-blend-mode: multiply;
@@ -431,10 +470,6 @@ h3 {
     /* margin-bottom: 5%; */
 }
 
-#experience {
-    scroll-margin-top: 55px;
-}
-
 .experienceContent {
     display: flex;
     flex-direction: column;
@@ -478,7 +513,7 @@ h3 {
     -webkit-background-size: 400% 400%;
     animation: gradient 6s linear infinite;
     -webkit-animation: gradient 6s linear infinite;
-    transition: all 0.2s ease;
+    transition: all 0.25s ease;
     border: 6px solid #175E54;
 }
 
@@ -490,6 +525,65 @@ h3 {
         0 0 12px 4px #175E54;
 }
 
+#mediaLogo {
+    width: 82%;
+    margin-left: 10%;
+    /* height: 150px; */
+    /* object-fit: cover; */
+
+}
+
+#mediaCont,
+#mediaLogoCont {
+    /* background: linear-gradient(-45deg, #B13A3A, #8C1515, #5F0D0D); */
+    background: linear-gradient(-45deg, #ff993e, #c9630a, #9f520e);
+    background-size: 400% 400%;
+    -webkit-background-size: 400% 400%;
+    animation: gradient 6s linear infinite;
+    -webkit-animation: gradient 6s linear infinite;
+    transition: all 0.25s ease;
+    border: 6px solid #c9cacc;
+}
+
+#mediaLogoCont {
+    background: white;
+}
+
+#mediaCont:hover,
+#mediaLogoCont:hover {
+    transform: translateY(-8px);
+    box-shadow:
+        0 0 6px #c9cacc,
+        0 0 12px 4px #c9cacc;
+}
+
+
+
+#solarCarCont,
+#solarCarLogoCont {
+    /* background: linear-gradient(-45deg, #ff993e, #c9630a, #9f520e); */
+    background: linear-gradient(-45deg, #014aa3, #003b81, #001e43);
+    background-size: 400% 400%;
+    -webkit-background-size: 400% 400%;
+    animation: gradient 6s linear infinite;
+    -webkit-animation: gradient 6s linear infinite;
+    transition: all 0.25s ease;
+    border: 6px solid #f57f20;
+}
+
+#solarCarLogoCont {
+    background: white;
+}
+
+#solarCarCont:hover,
+#solarCarLogoCont:hover {
+    transform: translateY(-8px);
+    box-shadow:
+        0 0 6px #f57f20,
+        0 0 12px 4px #f57f20;
+}
+
+
 #wiuCont,
 #wiuLogoCont {
     background: linear-gradient(-45deg, #8B63BF, #663399, #4A256F);
@@ -497,7 +591,7 @@ h3 {
     -webkit-background-size: 400% 400%;
     animation: gradient 4s linear infinite;
     -webkit-animation: gradient 4s linear infinite;
-    transition: all 0.2s ease;
+    transition: all 0.25s ease;
     border: 6px solid #FFCC00;
 }
 
@@ -516,7 +610,7 @@ h3 {
     -webkit-background-size: 400% 400%;
     animation: gradient 5s linear infinite;
     -webkit-animation: gradient 5s linear infinite;
-    transition: all 0.2s ease;
+    transition: all 0.25s ease;
     border: 6px solid #fcfaf9;
 }
 
@@ -537,7 +631,7 @@ h3 {
     -webkit-background-size: 400% 400%;
     animation: gradient 5s linear infinite;
     -webkit-animation: gradient 5s linear infinite;
-    transition: all 0.2s ease;
+    transition: all 0.25s ease;
     border: 6px solid #3b7dee;
     /* border: 6px solid #f9ab00; */
 }
@@ -614,7 +708,7 @@ h4 {
     height: 390px;
     overflow: hidden;
     border-radius: 40px;
-    transition: all 0.3s ease;
+    transition: all 0.25s ease;
     border: 6px solid #76604a;
     /* border: 6px solid #f2476c */
     filter: brightness(0.8);
@@ -639,7 +733,6 @@ h4 {
 #contact {
     margin-top: 2%;
     text-align: center;
-    scroll-margin-top: 55px;
 }
 
 .contactLinksCont {
@@ -658,13 +751,7 @@ footer {
     color: #909192;
 }
 
-#rowOne {
-    height: 120px;
-    overflow: hidden;
-    width: 90%;
-    margin: auto;
-}
-
+#rowOne,
 #rowTwo {
     height: 120px;
     overflow: hidden;
@@ -672,71 +759,38 @@ footer {
     margin: auto;
 }
 
-#rowOne .marquee-track {
-    display: flex;
-    align-items: center;
-    width: max-content;
-    height: 100%;
-    animation: leftRoll 12s linear infinite;
-}
-
+#rowOne .marquee-track,
 #rowTwo .marquee-track {
-    display: flex;
+    display: grid;
     align-items: center;
     width: max-content;
     height: 100%;
-    animation: rightRoll 12s linear infinite;
 }
 
-.row1 {
-    width: 150px;
-    /* height: 15px; */
-    margin: 30px 0px 0 0;
-    flex: 0 0 auto;
+.marquee-group {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
 }
 
+.row1,
 .row2 {
     width: 150px;
-    /* height: 15px; */
-    margin: 30px 0px 0 0;
-    flex: 0 0 auto;
+    margin-top: 30px;
+    flex: none;
 }
 
-.row1 img {
-    width: 50%;
-}
-
+.row1 img,
 .row2 img {
     width: 50%;
 }
 
-@keyframes leftRoll {
-    0% {
-        transform: translateX(0);
-    }
-
-    100% {
-        transform: translateX(-50%);
-    }
-}
-
-@keyframes rightRoll {
-    0% {
-        transform: translateX(-50%);
-    }
-
-    100% {
-        transform: translateX(0);
-    }
-}
-
 #tools {
     margin-top: 2.5%;
-    scroll-margin-top: 55px;
 }
 
 .toolImg {
-    transition: all 0.2s ease;
+    transition: all 0.25s ease;
     border-radius: 22px;
 }
 
@@ -900,7 +954,7 @@ footer {
     color: white;
     border-radius: 6px;
     text-decoration: none;
-    transition: all 0.2s ease;
+    transition: all 0.25s ease;
     font-weight: 500;
     font-size: 0.9rem;
     /* border: 1px solid rgba(184, 115, 51, 0.3); */
@@ -932,7 +986,7 @@ footer {
     padding: 12px 16px;
     cursor: pointer;
     z-index: 10;
-    transition: all 0.2s ease;
+    transition: all 0.25s ease;
 }
 
 #prevBtn {
