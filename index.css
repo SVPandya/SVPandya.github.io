@@ -367,6 +367,13 @@ table {
     background-color: rgba(0, 0, 0, 0.65);
 }
 
+#reform {
+    background-image: url(images/reform.png);
+    background-size: cover;
+    background-position: 50% 00%;
+    background-color: rgba(0, 0, 0, 0.65);
+}
+
 .projDiv {
     height: 15rem;
     background-blend-mode: multiply;
@@ -450,7 +457,7 @@ h3 {
     position: absolute;
     left: 50%;
     top: 10%;
-    bottom: 15%;
+    bottom: 10%;
     width: 3px;
     background: white;
     transform: translateX(-50%);
@@ -811,6 +818,86 @@ footer {
     z-index: 1000;
 }
 
+#modalDescription {
+    white-space: pre-line;
+}
+
+.hero-subtitle {
+    margin: 0.75rem 0 0;
+    font-size: clamp(1rem, 2.2vw, 1.5rem);
+    font-weight: 300;
+    color: #d1d5db;
+}
+
+.hero-cta {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-top: 1.25rem;
+}
+
+.cta-btn {
+    padding: 0.6rem 1.4rem;
+    border-radius: 9999px;
+    color: #f5f5f5;
+    text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(20, 18, 16, 0.6);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cta-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 8px #755f4a, 0 0 16px 2px #bea993;
+}
+
+.cta-primary {
+    background: #f5f5f5;
+    color: #111;
+    font-weight: 500;
+}
+
+@media (max-width: 1000px) {
+    .timeline::before {
+        display: none;
+    }
+
+    .timeline-item,
+    .timeline-item.left,
+    .timeline-item.right {
+        flex-direction: column;
+        gap: 1rem;
+        margin: 2.5rem 0;
+    }
+
+    .pill-shape {
+        width: min(92%, 650px);
+        border-radius: 28px;
+    }
+
+    .logoCont {
+        order: -1;
+        width: 100px;
+        height: 100px;
+    }
+
+    .experienceDescription {
+        max-width: none;
+    }
+}
+
+@media (max-width: 800px) {
+
+    #projectTable,
+    #projectTable tbody,
+    #projectTable tr,
+    #projectTable td {
+        display: block;
+        width: 100% !important;
+    }
+}
+
 .modal.active {
     display: flex;
     align-items: center;
@@ -972,6 +1059,15 @@ footer {
     margin: auto;
     border-radius: 10px;
     margin-bottom: 15px;
+}
+
+#projectModal[data-project="reform"] #modalImg {
+    width: auto;
+    max-width: 90%;
+    /* max-height: min(320px, 40vh); */
+    max-height: min(450px, 80vh);
+    /* max-height: min(320px, 40vh); */
+    margin-inline: auto;
 }
 
 .slide-btn {

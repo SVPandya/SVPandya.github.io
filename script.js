@@ -122,7 +122,7 @@ const projectData = {
         images: ["images/SoundScribeImages/soundscribeMain.png", "images/SoundScribeImages/second.png", "images/SoundScribeImages/third.png", "images/SoundScribeImages/fourth.png"],
         title: 'SoundScribe',
         // description: 'An intelligent audio-to-transcription application leveraging deep learning models to convert speech to text with high accuracy.',
-        description: "Every beginner musician has had the dream to play the song stuck in their head for hours, but resources to find sheet music is limited. SoundScribe is a tool to help you decipher the notes to any audio file, whether it be a published song or just a tune you heard online.\n\nAfter wanting to play Bollywood songs on guitar for over 8 years, I realized tutorials to some of my favorite songs simply were not available. Many apps with guitar tabs didn't offer a wide enough variety, so I built SoundScribe. SoundScribe uses a custom neural network to clasisfy notes in small time intervals.<br><br>While it isn't the most accurate, many of SoundScribe's limitations come from a small dataset used for training, leading to small discrepencies between the frequency of notes played and notes given.",
+        description: "Beginner musicians often can't find sheet music or tabs for the songs they want to play. SoundScribe takes any audio file, whether a published song or a tune you heard online, and identifies the notes being played.\n\nI built it after years of wanting to play Bollywood songs on guitar without finding tutorials for them. A custom PyTorch neural network classifies notes in short time intervals. Accuracy is currently limited by the size of my training dataset, which can cause small mismatches between the notes played and the notes returned.",
         bullets: [],
         tools: ['Python', 'PyTorch', 'Flask'],
         showLearnMore: true,
@@ -140,9 +140,12 @@ const projectData = {
     teamup: {
         images: ["images/TeamUpImages/mainPic.png", "images/TeamUpImages/createForm.png", "images/TeamUpImages/email.png", "images/TeamUpImages/signUp.png"],
         title: 'TeamUp',
-        description: 'A collaborative platform connecting team members and simplifying project coordination with integrated scheduling and communication tools.',
-        bullets: [],
-        tools: ['PHP', 'MySQL', 'Google API'],
+        description: 'A full-stack web app for finding sports partners by time and skill level. Placed top 10 by community voting in the 2025 Google Maps Platform Awards.',
+        bullets: [
+            'Built a PHP/MySQL RSVP workflow that prevents duplicate sign-ups and sends automated attendance updates via PHPMailer.',
+            'Implemented radius-based search by geocoding addresses with the Google Maps API and filtering meetups by distance.'
+        ],
+        tools: ['PHP', 'MySQL', 'Google API', 'JavaScript'],
         showLearnMore: true,
         link: 'https://github.com/SVPandya/TeamUp'
     },
@@ -158,11 +161,14 @@ const projectData = {
     nandbug: {
         images: ["images/VMStack.png"],
         title: 'Nandbug',
-        description: 'A debugging tool for the Jack virtual machine, providing comprehensive stack visualization and memory introspection capabilities.',
-        bullets: [],
-        tools: ['Python', 'CLI', 'Jack'],
-        showLearnMore: true,
-        link: 'https://www.nand2tetris.org/'
+        description: 'A Python CLI debugger and visualizer for the Nand2Tetris VM, plus a Jack-to-VM compiler.',
+        bullets: [
+            'Supports breakpoints, two-way stepping, stack inspection, memory segment tables, branching, and function calls.',
+            'Compiler implements tokenization, symbol tables, and automated VM code generation.'
+        ],
+        tools: ['Python', 'CLI', 'Nand2Tetris'],
+        showLearnMore: false,
+        link: '#'
     },
     ravage: {
         images: ["images/ravage.png"],
@@ -176,11 +182,27 @@ const projectData = {
     tickle: {
         images: ["images/TickleImages/tickle.png"],
         title: 'Tickle IDE',
-        description: 'A four-legged robotic platform developed in collaboration with advanced locomotion and autonomous control systems.',
-        bullets: [],
-        tools: ['C++', 'Python', 'Arduino'],
+        description: 'A browser-based, Scratch-style visual coding IDE for programming Arduino hardware and implementing AI features into block-based coding projects, built at HackMIT 2026.',
+        bullets: [
+            'Built a JavaScript interpreter that recursively executes a tree of visual blocks, supporting nested loops and conditionals.',
+            'Added support for awaiting AI responses, including voice commands, before running dependent blocks.',
+            'Integrated live Arduino communication through the Web Serial API with a custom serial console for debugging hardware while programs run.'
+        ],
+        tools: ['JavaScript', 'React', 'Vite', 'Web Serial API'],
         showLearnMore: true,
         link: 'https://github.com/DPandaman/HackMIT_2026'
+    },
+    reform: {
+        images: ["images/reform.png"],
+        title: 'Reform-at.ai',
+        description: 'AI-powered Chrome extension to make webpages more accessible by adjusting colors and layouts. Built at Hack to the Future 2026.',
+        bullets: ["Built a Chrome extension with controls to change text size, color contrast, and restructure page content.",
+            "Utilized Google Gemini through Express.js to reformat original HTML.",
+            "Implemented voice control with NVIDIA Parakeet to transcribe spoken requests and displays AI-generated page summaries."
+        ],
+        tools: ["JavaScript", "NVIDIA Parakeet", "Google Gemini"],
+        showLearnMore: true,
+        link: 'https://github.com/Harish-Chandar/hacktothefuture'
     },
 };
 let currentIndex = 0;
@@ -203,6 +225,7 @@ function normalizeProjectLink(link) {
 
 function openModal(projectKey) {
     const data = projectData[projectKey];
+    modal.dataset.project = projectKey;
 
     // text content
     if (data.images.length > 1) {
